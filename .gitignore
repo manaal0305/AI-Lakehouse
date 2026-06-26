@@ -1,0 +1,31 @@
+# --- Secrets: never commit ---
+.env
+
+# --- VisDrone source dataset ---
+# This is a 1.49GB+ download of licensed VisDrone research data, not
+# something you should redistribute via GitHub or that GitHub will even
+# accept cleanly (100MB per-file limit). The README documents how to
+# download and place it instead.
+VisDrone2019-VID-val/
+VisDrone2019-VID-val.zip
+VisDrone2019-VID-val.zip.*
+
+# --- Generated lakehouse runtime state ---
+# metadata.ducklake is the live DuckLake catalog file -- it's regenerated
+# fresh every time rebuild.sh runs against an empty bucket, and committing
+# it would be like committing a live database file: it goes stale the
+# moment anyone else runs the pipeline, and conflicts on every rebuild.
+metadata.ducklake
+rustfs-data/
+rustfs-logs/
+
+# --- Local staging artifacts ---
+# Intermediate Parquet files written by the ingestion scripts before
+# landing in DuckLake. Regenerated every run, not deliverables themselves.
+local-store/*.parquet
+
+# --- Python / OS noise ---
+__pycache__/
+*.pyc
+.DS_Store
+*:Zone.Identifier

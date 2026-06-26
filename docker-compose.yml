@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  rustfs:
+    image: rustfs/rustfs:latest
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console
+    volumes:
+      - rustfs-data:/data
+      - rustfs-logs:/logs
+
+  lab:
+    image: python:3.12-slim
+    working_dir: /workspace
+    depends_on:
+      - rustfs
+    volumes:
+      - ./:/workspace
+      - ./local-store:/data/local
+      - ./VisDrone2019-VID-val:/data/visdrone-raw/VisDrone2019-VID-val:ro
+    env_file:
+      - .env
+    environment:
+      AWS_ACCESS_KEY_ID: rustfsadmin
+      AWS_SECRET_ACCESS_KEY: rustfsadmin
+      S3_ENDPOINT: "http://rustfs:9000"
+    # Automatically ensures requirements are present on container startup
+    command: sh -c "pip install duckdb datasets huggingface_hub boto3 pandas pillow && sleep infinity"
+
+volumes:
+  rustfs-data:
+  rustfs-logs:
